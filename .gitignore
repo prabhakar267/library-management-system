@@ -4,7 +4,10 @@
 /public/storage
 /storage/*.key
 /.idea
-.env
+
+# Env
+.env*
+!.env.example
 
 composer.phar
 
@@ -12,10 +15,13 @@ composer.phar
 mysql.config.php
 
 # IDE Specific Folders
-nbproject #Netbeans
-.vscode #Visual Studio Code
+nbproject/
+.vscode/
 
 # OS Specific Folders
-.DS_Store # Mac OS
-*~ # Linux
-Desktop.ini # Windows
+.DS_Store
+*~
+Desktop.ini
+
+# Docs locais
+/docs/local
