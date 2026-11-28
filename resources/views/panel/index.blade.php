@@ -96,12 +96,12 @@
 
 @section('custom_bottom_script')
 <script type="text/javascript">
-    var branches_list = {{ json_encode($branch_list) }},
-        student_categories_list = {{ json_encode($student_categories_list) }};
-    var categories_list = {{ json_encode($categories_list) }}
+    var branches_list = @json($branch_list),
+        student_categories_list = @json($student_categories_list);
+    var categories_list = @json($categories_list)
 </script>
 
-<script type="text/javascript" src="{{ Config::get('view.custom.js') }}/script.mainpage.js"></script>
+<script type="text/javascript" src="{{ asset('static/custom/js/script.mainpage.js') }}"></script>
 
 
 <script type="text/template" id="search_book">

@@ -47,9 +47,9 @@
 
 @section('custom_bottom_script')
 <script type="text/javascript">
-    var categories_list = {{ json_encode($categories_list) }}
+    var categories_list = @json($categories_list)
 </script>
-<script type="text/javascript" src="{{ Config::get('view.custom.js') }}/script.addbook.js"></script>
+<script type="text/javascript" src="{{ asset('static/custom/js/script.addbook.js') }}"></script>
 <script type="text/template" id="allbooks_show">
     @include('underscore.allbooks_show')
 </script>

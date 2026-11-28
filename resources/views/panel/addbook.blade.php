@@ -62,6 +62,6 @@
 
 @section('custom_bottom_script')
 
-    <script type="text/javascript" src="{{ Config::get('view.custom.js') }}/script.addbook.js"></script>
+    <script type="text/javascript" src="{{ asset('static/custom/js/script.addbook.js') }}"></script>
 
 @stop

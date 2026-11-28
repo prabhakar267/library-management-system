@@ -13,7 +13,7 @@
 					<div class="module-body">
 						<div class="control-group">
 							<div class="controls row-fluid">
-								<input class="span12" type="text" placeholder="Username" name="username" value="{{ Input::old('login') }}"> 
+								<input class="span12" type="text" placeholder="Username" name="username" value="{{ old('login') }}"> 
 								@if($errors->has('login'))
 									{{ $errors->first('login')}}
 								@endif								
@@ -40,7 +40,7 @@
 						<div class="control-group">
 							<div class="controls clearfix">
 								<button type="submit" class="btn btn-info pull-right">Create Account</button>
-								{{ Form::token() }}
+								@csrf
 							</div>
 						</div>
 						<a href="{{ URL::route('account-sign-in') }}">Already A User?</a>

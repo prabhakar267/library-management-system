@@ -56,10 +56,10 @@
 
 @section('custom_bottom_script')
 <script type="text/javascript">
-    var branches_list = {{ json_encode($branch_list) }},
-        categories_list = {{ json_encode($student_categories_list) }};
+    var branches_list = @json($branch_list),
+        categories_list = @json($student_categories_list);
 </script>
-<script type="text/javascript" src="{{ Config::get('view.custom.js') }}/script.student-approval.js"></script>
+<script type="text/javascript" src="{{ asset('static/custom/js/script.student-approval.js') }}"></script>
 <script type="text/template" id="approvalstudents_show">
     @include('underscore.approvalstudents_show')
 </script>

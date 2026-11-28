@@ -7,7 +7,7 @@
             <div class="nav-collapse collapse navbar-inverse-collapse">
                 <ul class="nav pull-right">
                     <li class="nav-user dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                        <img src="{{ Config::get('view.images') }}/user.png" class="nav-avatar" />
+                        <img src="{{ asset('static/images/user.png') }}" class="nav-avatar" />
                         <b class="caret"></b></a>
                         <ul class="dropdown-menu">
                             <li><a href="https://github.com/prabhakar267/library-management-system" target="_blank">Fork on Github</a></li>

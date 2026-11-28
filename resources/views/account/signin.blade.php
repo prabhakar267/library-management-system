@@ -13,7 +13,7 @@
 					<div class="module-body">
 						<div class="control-group">
 							<div class="controls row-fluid">
-								<input class="span12" type="text" name="username" placeholder="Username" value="{{ Input::old('login') }}" autofocus>
+								<input class="span12" type="text" name="username" placeholder="Username" value="{{ old('login') }}" autofocus>
 								@if($errors->has('user_login'))
 									{{ $errors->first('login')}}
 								@endif									
@@ -32,7 +32,7 @@
 						<div class="control-group">
 							<div class="controls clearfix">
 								<button type="submit" class="btn btn-primary pull-right">Login</button>
-								{{ Form::token() }}
+								@csrf
 								<label class="checkbox">
 									<input type="checkbox" name="remember" id="remember"> Remember me
 								</label>
