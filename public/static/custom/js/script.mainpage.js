@@ -53,7 +53,7 @@ function loadIssue(issueID, module_box){
         },
         error: function(xhr, status, error){
             var err = eval("(" + xhr.responseText + ")");
-            module_box.prepend(templates.alert_box( {type: 'danger', message: err.error.message} ));
+            module_box.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
         },
         beforeSend : function(){
             module_box.css({'opacity' : 0.4});
@@ -79,7 +79,7 @@ function loadStudent(studentID, module_box){
         },
         error: function(xhr, status, error){
             var err = eval("(" + xhr.responseText + ")");
-            module_box.prepend(templates.alert_box( {type: 'danger', message: err.error.message} ));
+            module_box.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
         },
         beforeSend : function(){
             module_box.css({'opacity' : 0.4});

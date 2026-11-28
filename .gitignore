@@ -1,21 +1,31 @@
-/bootstrap/compiled.php
-/vendor
-
+*.log
+.DS_Store
+.env*
+!.env.example
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
 /public/storage
 /storage/*.key
-/.idea
-.env
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
 
 composer.phar
 
-# MySQL Configuration File
-mysql.config.php
-
-# IDE Specific Folders
-nbproject #Netbeans
-.vscode #Visual Studio Code
-
-# OS Specific Folders
-.DS_Store # Mac OS
-*~ # Linux
-Desktop.ini # Windows
+# Docs locais
+/docs/local
