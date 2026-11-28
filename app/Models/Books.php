@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Books extends Model
 {
+    use HasFactory;
 
     protected $fillable = array('book_id', 'title', 'author', 'category_id', 'description', 'added_by');
 
