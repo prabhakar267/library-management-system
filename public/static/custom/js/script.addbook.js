@@ -68,7 +68,7 @@ $(document).ready(function(){
                 },
                 error: function(xhr,status,error){
                     var err = eval("(" + xhr.responseText + ")");
-                    module_body.prepend(templates.alert_box( {type: 'danger', message: err.error.message} ));
+                    module_body.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
                 },
                 beforeSend: function() {
                     form.css({'opacity' : '0.4'});
