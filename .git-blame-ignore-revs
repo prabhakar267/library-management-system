@@ -1,0 +1,9 @@
+# Commits ignorados pelo `git blame` (o GitHub lê este arquivo automaticamente).
+# Localmente, rode uma vez por clone:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# Use o hash completo. Só funciona se o commit mantiver o hash no master,
+# por isso os PRs usam "Create a merge commit" (squash e rebase mudam o hash).
+
+# style: aplica Pint (preset laravel) em todo o código
+fe808200b1a7bbe9dede796d84588266cab8f275
