@@ -1,120 +1,152 @@
 # Library Management System
 
-> An automated system to manage a public library. Admin panel for librarians to control and manage the system easily through an interactive interface.
+Sistema de gerenciamento de biblioteca: painel para o bibliotecário cadastrar livros, aprovar estudantes e controlar empréstimos e devoluções, além de páginas públicas de busca de livros e cadastro de estudantes.
 
- + [Development](#development)
- + [Contribute](#contribute)
- + [Setup](#setup)
- + [Features](#features)
- + [Screenshots](meta/README.md)
+Este repositório é um fork de [prabhakar267/library-management-system](https://github.com/prabhakar267/library-management-system), usado no trabalho **"Evolução e Modernização de um Sistema Legado"** (UCSAL). O sistema foi atualizado de Laravel 4.2 para Laravel 13 e está sendo refatorado.
 
-## Development
-The backend of the system is developed on **[Laravel 4.2 PHP MVC Framework](http://laravel.com/)** and requires PHP 5.6 with the appropriate MCrypt extension.
-The front end is built on **[Edmin Responsive Bootstrap Admin Template](http://egrappler.com/responsive-bootstrap-admin-template-edmin/)** ([Demo](http://www.egrappler.com/edmin/index.html)) which is built on [Bootstrap v2.2.2](http://bootstrapdocs.com/v2.2.2/docs/) using [jQuery](https://blog.jquery.com/2013/02/04/jquery-1-9-1-released/) and [Underscore-Dot-JS](http://underscorejs.org/)
+| | Legado (tag `legacy-laravel-4.2`) | Atual |
+|---|---|---|
+| PHP | 5.6 | 8.5 |
+| Laravel | 4.2.22 | 13 |
+| MySQL | 5.7 | 8.4 |
+| Ambiente | instalação manual (XAMPP, mcrypt) | Docker (Laravel Sail) |
+| Testes | nenhum | testes de caracterização + CI |
 
-## Contribute
-+ For reporting bug about an incorrect file not being processed, open a new issue.
-+ PRs are always welcome to improve exisiting system.
+O front-end permanece inalterado: Bootstrap 2, jQuery 1.9 e templates Underscore.js.
 
-## Setup
+## Pré-requisitos
 
-### Prerequisite: Install MySQL (for Linux)
+- **Docker** com o motor rodando (`docker info` deve responder).
+- **Git**.
+- No **Windows**: WSL2, com o repositório clonado **dentro do WSL** (`~/...`), e não em `/mnt/c/...`. Em `/mnt/c`, o Sail fica muito lento e as permissões dos scripts quebram.
 
-> If you don't already have the MySQL Database Server installed, you will need to install it to use this project. If it is installed, you can skip to step 4.
+PHP e Composer locais **não** são necessários: tudo roda em contêineres.
 
-1. Oracle provides detailed instructions to install MySQL on any Linux distribution. See ["Installing MySQL on Linux"](https://dev.mysql.com/doc/refman/8.0/en/linux-installation.html) for details and instructions. 
-2. Altneratively, you can probably install a working MySQL server that is compatible with this project by running:
+## Primeira execução
 
-`apt-get update && apt-get install mysql-server`
+1. Clonar e entrar na pasta:
 
-3. *You may be prompted to choose a root password for MySQL during the installation.*
-4. You should [create a MySQL user](https://dev.mysql.com/doc/refman/8.0/en/adding-users.html) for this project, [create a database](https://dev.mysql.com/doc/refman/8.0/en/create-database.html) for this project, and may need to give the mysql user permissions to access the database. Instructions to configure the project are provided below.
+   ```bash
+   git clone git@github.com:gjoao11/library-management-system.git
+   cd library-management-system
+   ```
 
-### Unix / Linux / Mac Setup
+2. Instalar as dependências com um contêiner temporário. O `vendor/bin/sail` só passa a existir depois disso:
 
-*NOTE:* PHP 5.6, the PHP mcrypt extension, and MySQL are required for this project:
+   ```bash
+   docker run --rm \
+       -u "$(id -u):$(id -g)" \
+       -v "$(pwd):/var/www/html" \
+       -w /var/www/html \
+       laravelsail/php84-composer:latest \
+       composer install --ignore-platform-reqs
+   ```
 
-* `apt-get update`
+   Se você tem PHP 8.3+ e Composer instalados, basta `composer install`.
 
-* `apt-get install php5.6 php5.6-mcrypt`
+3. Criar o `.env` e subir os contêineres. Na primeira vez, o Docker constrói a imagem, o que demora alguns minutos:
 
-* `git clone https://github.com/prabhakar267/library-management-system`
+   ```bash
+   cp .env.example .env
+   ./vendor/bin/sail up -d
+   ```
 
-* `cd library-management-system`
+4. Gerar a chave da aplicação e criar o banco com os dados de demonstração:
 
-* `[sudo] chmod -R 755 app/storage`
+   ```bash
+   ./vendor/bin/sail artisan key:generate
+   ./vendor/bin/sail artisan migrate:fresh --seed
+   ```
 
-* `composer install`
+5. Abrir http://localhost:8080 e entrar com `bibliotecario` / `DemoBiblioteca123`.
 
- * Edit [mysql.config.php.sample](app/config/mysql.config.php.sample) according to your MySQL configurations and save it in the same directory as ```mysql.config.php```
+As credenciais e todos os dados de demonstração são fictícios e servem só para uso local. Eles são os mesmos do ambiente do legado (`legacy/seed/data.php`), para que as duas versões mostrem telas idênticas.
 
-* `php artisan migrate`
+### Portas
 
-* `php artisan serve`
+| Serviço | Endereço |
+|---|---|
+| Aplicação | http://localhost:8080 (`APP_PORT`) |
+| MySQL | `localhost:3308` (`FORWARD_DB_PORT`), usuário `sail`, senha `password` |
 
-### Windows Setup
+Se alguma porta estiver em uso, troque o valor no `.env`.
 
-*Some notes on Windows setup:*
+## Dia a dia
 
-**MySQL setup**
+Crie um atalho para não digitar `./vendor/bin/sail` toda vez:
 
-* Open this link to [Download MySQL Workbench](https://dev.mysql.com/downloads/workbench/).
+```bash
+alias sail='sh $([ -f sail ] && echo sail || echo vendor/bin/sail)'   # bash/zsh
+abbr -a sail vendor/bin/sail                                          # fish
+```
 
-* Scroll to the bottom and select *Microsoft Windows* in the *Select your Operating System* dropdown.
+| Comando | Para quê |
+|---|---|
+| `sail up -d` / `sail stop` | Subir / parar os contêineres |
+| `sail artisan ...` | Comandos do Artisan |
+| `sail composer ...` | Composer dentro do contêiner |
+| `sail artisan migrate:fresh --seed` | Recriar o banco com os dados de demonstração (**apaga tudo**) |
+| `sail test` | Rodar os testes |
+| `sail pint` | Formatar o código |
+| `sail mysql` | Abrir o cliente do MySQL |
 
-* Click *download* button in front of *Windows (x86, 64-bit), MSI Installer* at the bottom.
+## Testes e estilo
 
-* Right-click the downloaded MSI file and select the Install item from the pop-up menu, or double-click the file.
+```bash
+sail test           # testes de feature, no banco MySQL "testing"
+sail pint --test    # confere a formatação sem alterar nada
+sail pint           # formata
+```
 
-* In the Setup Type window you may choose a Complete or Custom installation. To use all features of MySQL Workbench choose the Complete option.
+- Os testes são **de caracterização**: registram o comportamento atual do sistema, inclusive o estranho, para que a refatoração não mude nada sem querer. Se um teste quebrar porque o comportamento mudou **de propósito**, atualize o teste no mesmo PR e explique a mudança na descrição.
+- Eles rodam no banco `testing`, separado do `laravel`, então rodar os testes não apaga os dados usados no navegador.
+- O CI (GitHub Actions) roda o Pint e os testes em todo PR, com PHP 8.5 e MySQL 8.4. Os dois checks são obrigatórios para o merge.
 
-* Unless you choose otherwise, MySQL Workbench is installed in `C:\%PROGRAMFILES%\MySQL\MySQL Workbench 8.0 edition_type\`, where `%PROGRAMFILES%` is the default directory for programs for your locale. The `%PROGRAMFILES%` directory is defined as `C:\Program Files\` on most systems.
+## Como contribuir
 
+1. Crie uma branch a partir do `master` atualizado:
 
-**PHP Setup**
+   ```bash
+   git switch master && git pull
+   git switch -c tipo/descricao-curta     # ex.: refactor/livros-service
+   ```
 
-*Obtaining the `mcrypt` extension for PHP 7+ is not trivial and involves compiling your own PHP build.
-If your PHP version does not support `mcrypt` (i.e. if you have PHP 7+), then the easiest way to run Laravel 4.2 applications is to [download a compatible version of XAMPP](https://www.apachefriends.org/xampp-files/5.6.33/xampp-win32-5.6.33-0-VC11-installer.exe) and make sure the app is run with it.*
+2. Faça commits pequenos, no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `refactor:`, `test:`, `docs:` etc.).
 
-With the above notes in mind, Windows setup is not too tricky:
+3. Antes do push, rode `sail pint` e `sail test`.
 
-* Open git shell;
+4. Abra o PR **para este repositório**. Como ele é um fork, o GitHub sugere o repositório original (`prabhakar267/library-management-system`) como base: troque o seletor de base para `gjoao11/library-management-system`, branch `master`.
 
-* `cd C:/path/to/xampp/htdocs`;
+5. O `master` é protegido:
+   - o merge só acontece via PR, com **1 aprovação** de outra pessoa do grupo e o CI verde;
+   - o merge é feito com **"Create a merge commit"**, porque squash e rebase estão desabilitados para preservar o histórico.
 
-* `git clone https://github.com/prabhakar267/library-management-system`;
+### `git blame`
 
-* `cd library-management-system`;
+O commit que formatou o código todo com o Pint está listado em `.git-blame-ignore-revs`. O GitHub já o ignora. No seu clone, rode uma vez:
 
-* `composer update`;
+```bash
+git config blame.ignoreRevsFile .git-blame-ignore-revs
+```
 
-* **NOTE:** If your PHP version is not compatible with `mcrypt` you will receive an error here. Do not worry, simply perform these additional two steps:
- * `C:/path/to/xampp5.6.33/php/php.exe artisan clear-compiled`
- * `C:/path/to/xampp5.6.33/php/php.exe artisan cache:clear`
+## Versão legada
 
-* Create a table for the app via phpmyadmin (or however you prefer);
+O sistema original (Laravel 4.2, PHP 5.6, MySQL 5.7) roda em Docker a partir da tag `legacy-laravel-4.2`, para comparação e demonstração lado a lado. Veja [`legacy/README.md`](legacy/README.md).
 
-* Edit `app/config/mysql.config.php.sample` according to your MySQL configurations and save it in the same directory as `mysql.config.php`;
+Ele roda em http://127.0.0.1:8081 e pode ficar no ar junto com a versão atual.
 
-* `php artisan migrate`
+## Funcionalidades
 
- **OR IF YOUR PHP IS NOT `mcrypt` COMPATIBLE:**
+- **Acesso público:** busca de livros e formulário de cadastro de estudante.
+- **Bibliotecário** (com login):
+  - busca de livros, exemplares e estudantes no painel inicial;
+  - cadastro de livros: informa-se a quantidade de exemplares e cada exemplar recebe um ID automaticamente;
+  - aprovação ou rejeição dos estudantes cadastrados e listagem dos aprovados;
+  - empréstimo e devolução de exemplares, e listagem dos empréstimos em andamento.
+- **Categorias de estudante** com limite de empréstimos simultâneos.
 
- `C:/path/to/xampp5.6.33/php/php.exe artisan migrate`
+Capturas de tela da versão original (2015) estão em [`meta/`](meta/README.md).
 
-* `php artisan serve`
+## Licença e créditos
 
- **OR IF YOUR PHP IS NOT `mcrypt` COMPATIBLE:**
-
- `C:/path/to/xampp5.6.33/php/php.exe artisan serve`
-
-## Features
- + Librarians can be given their authorized login ID and password without which the system can not be accessed.
- + Students can only access limited features, i.e., public access level features which include **searching a book** and **student registration form**.
- + After logging in librarians can search for a specific book, book issue or student from the home panel.
- + Librarians need to make an entry for new books. To automate the process they simply need to enter the number of issues, then the Issue ID for each book issue is generated automatically.
- + Another responsibility of a librarian is to approve students in situations where approval is needed, i.e. where documents are to be verified or some manual work. Librarians have a panel to simply approve / reject students and to view all approved students. The librarian ID is stored alongside each approved/rejected student to keep track.
- + The most important function of any library is to issue and return books. This system includes a panel to view all outstanding logs and a super simple panel to issue and return books for all librarians.
-
-
-![](meta/screencapture-library-local-1450375427449.png)
+Sistema original de [Prabhakar Gupta](https://github.com/prabhakar267), sob a [licença MIT](LICENSE). O front-end usa o template [Edmin](http://egrappler.com/responsive-bootstrap-admin-template-edmin/), baseado em Bootstrap 2.2.2.
