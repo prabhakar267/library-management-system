@@ -9,15 +9,15 @@ class Books extends Model
 {
     use HasFactory;
 
-    protected $fillable = array('book_id', 'title', 'author', 'category_id', 'description', 'added_by');
+    protected $fillable = ['book_id', 'title', 'author', 'category_id', 'description', 'added_by'];
 
     public $timestamps = false;
 
     protected $table = 'books';
+
     protected $primaryKey = 'book_id';
 
-    protected $hidden = array();
-
+    protected $hidden = [];
 
     public function issues()
     {

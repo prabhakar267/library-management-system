@@ -10,7 +10,7 @@ class User extends Authenticatable
     use HasFactory;
 
     /* Alowing Eloquent to insert data into our database */
-    protected $fillable = array('name', 'username', 'password', 'verification_status');
+    protected $fillable = ['name', 'username', 'password', 'verification_status'];
 
     public $timestamps = false;
 
@@ -20,6 +20,7 @@ class User extends Authenticatable
      * @var string
      */
     protected $table = 'users';
+
     protected $primaryKey = 'id';
 
     /**
@@ -27,6 +28,5 @@ class User extends Authenticatable
      *
      * @var array
      */
-    protected $hidden = array('password');
-
+    protected $hidden = ['password'];
 }

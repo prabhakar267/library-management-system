@@ -9,13 +9,13 @@ class Categories extends Model
 {
     use HasFactory;
 
-    protected $fillable = array('category');
+    protected $fillable = ['category'];
 
     public $timestamps = false;
 
     protected $table = 'book_categories';
+
     protected $primaryKey = 'id';
 
-    protected $hidden = array();
-
+    protected $hidden = [];
 }
