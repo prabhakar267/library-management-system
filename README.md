@@ -2,7 +2,7 @@
 
 Sistema de gerenciamento de biblioteca: painel para o bibliotecário cadastrar livros, aprovar estudantes e controlar empréstimos e devoluções, além de páginas públicas de busca de livros e cadastro de estudantes.
 
-Este repositório é um fork de [prabhakar267/library-management-system](https://github.com/prabhakar267/library-management-system), usado no trabalho **"Evolução e Modernização de um Sistema Legado"** (UCSAL). O sistema foi atualizado de Laravel 4.2 para Laravel 13 e agora está sendo refatorado.
+Este repositório é um fork de [prabhakar267/library-management-system](https://github.com/prabhakar267/library-management-system), usado no trabalho **"Evolução e Modernização de um Sistema Legado"** (UCSAL). O sistema foi atualizado de Laravel 4.2 para Laravel 13 e está sendo refatorado.
 
 | | Legado (tag `legacy-laravel-4.2`) | Atual |
 |---|---|---|
@@ -12,7 +12,7 @@ Este repositório é um fork de [prabhakar267/library-management-system](https:/
 | Ambiente | instalação manual (XAMPP, mcrypt) | Docker (Laravel Sail) |
 | Testes | nenhum | testes de caracterização + CI |
 
-O front-end ainda é o original: Bootstrap 2, jQuery 1.9 e templates Underscore.js.
+O front-end permanece inalterado: Bootstrap 2, jQuery 1.9 e templates Underscore.js.
 
 ## Pré-requisitos
 
