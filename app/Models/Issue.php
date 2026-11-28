@@ -1,14 +1,19 @@
 <?php
 
-class Issue extends Eloquent{
+namespace App\Models;
 
-	protected $fillable = array('added_by', 'available_status', 'book_id');
+use Illuminate\Database\Eloquent\Model;
+
+class Issue extends Model
+{
+
+    protected $fillable = array('added_by', 'available_status', 'book_id');
 
     public $timestamps = false;
 
-	protected $table = 'book_issue';
-	protected $primaryKey = 'issue_id';
+    protected $table = 'book_issue';
+    protected $primaryKey = 'issue_id';
 
-	protected $hidden = array();
+    protected $hidden = array();
 
 }

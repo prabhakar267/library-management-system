@@ -1,15 +1,20 @@
 <?php
 
-class Books extends Eloquent{
+namespace App\Models;
 
-	protected $fillable = array('book_id', 'title', 'author', 'category_id', 'description', 'added_by');
+use Illuminate\Database\Eloquent\Model;
+
+class Books extends Model
+{
+
+    protected $fillable = array('book_id', 'title', 'author', 'category_id', 'description', 'added_by');
 
     public $timestamps = false;
 
-	protected $table = 'books';
-	protected $primaryKey = 'book_id';
+    protected $table = 'books';
+    protected $primaryKey = 'book_id';
 
-	protected $hidden = array();
+    protected $hidden = array();
 
 
     public function issues()

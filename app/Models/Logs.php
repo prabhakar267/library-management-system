@@ -1,14 +1,19 @@
 <?php
 
-class Logs extends Eloquent{
+namespace App\Models;
 
-	protected $fillable = array('book_issue_id', 'student_id', 'issue_by', 'issued_at', 'return_time');
+use Illuminate\Database\Eloquent\Model;
+
+class Logs extends Model
+{
+
+    protected $fillable = array('book_issue_id', 'student_id', 'issue_by', 'issued_at', 'return_time');
 
     public $timestamps = false;
 
-	protected $table = 'book_issue_log';
-	protected $primaryKey = 'id';
+    protected $table = 'book_issue_log';
+    protected $primaryKey = 'id';
 
-	protected $hidden = array();
+    protected $hidden = array();
 
 }

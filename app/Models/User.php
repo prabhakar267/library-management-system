@@ -1,36 +1,30 @@
 <?php
 
-use Illuminate\Auth\UserTrait;
-use Illuminate\Auth\UserInterface;
-use Illuminate\Auth\Reminders\RemindableTrait;
-use Illuminate\Auth\Reminders\RemindableInterface;
+namespace App\Models;
 
-class User extends Eloquent implements UserInterface, RemindableInterface {
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
-	/* Alowing Eloquent to insert data into our database */
-	protected $fillable = array('name', 'username', 'password', 'verification_status');
+class User extends Authenticatable
+{
 
-        public $timestamps = false;
+    /* Alowing Eloquent to insert data into our database */
+    protected $fillable = array('name', 'username', 'password', 'verification_status');
 
-	use UserTrait, RemindableTrait;
+    public $timestamps = false;
 
-	/**
-	 * The database table used by the model.
-	 *
-	 * @var string
-	 */
-	protected $table = 'users';
-	protected $primaryKey = 'id';
+    /**
+     * The database table used by the model.
+     *
+     * @var string
+     */
+    protected $table = 'users';
+    protected $primaryKey = 'id';
 
-	/**
-	 * The attributes excluded from the model's JSON form.
-	 *
-	 * @var array
-	 */
-	protected $hidden = array('password');
-
-	public function getAuthPassword() {
-	    return $this->password;
-	}
+    /**
+     * The attributes excluded from the model's JSON form.
+     *
+     * @var array
+     */
+    protected $hidden = array('password');
 
 }

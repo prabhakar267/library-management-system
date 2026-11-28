@@ -1,14 +1,19 @@
 <?php
 
-class Categories extends Eloquent{
+namespace App\Models;
 
-	protected $fillable = array('category');
+use Illuminate\Database\Eloquent\Model;
+
+class Categories extends Model
+{
+
+    protected $fillable = array('category');
 
     public $timestamps = false;
 
-	protected $table = 'book_categories';
-	protected $primaryKey = 'id';
+    protected $table = 'book_categories';
+    protected $primaryKey = 'id';
 
-	protected $hidden = array();
+    protected $hidden = array();
 
 }

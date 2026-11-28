@@ -1,14 +1,19 @@
 <?php
 
-class Branch extends Eloquent{
+namespace App\Models;
 
-	protected $fillable = array('id', 'branch');
+use Illuminate\Database\Eloquent\Model;
+
+class Branch extends Model
+{
+
+    protected $fillable = array('id', 'branch');
 
     public $timestamps = false;
 
-	protected $table = 'branches';
-	protected $primaryKey = 'id';
+    protected $table = 'branches';
+    protected $primaryKey = 'id';
 
-	protected $hidden = array();
+    protected $hidden = array();
 
 }
