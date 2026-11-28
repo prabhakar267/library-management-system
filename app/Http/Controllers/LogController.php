@@ -38,8 +38,11 @@ class LogController extends BaseController {
 			$logs[$i]['student_name'] = $student->first_name . ' ' . $student->last_name;
 
 			// change issue date and return date in human readable format
-			$logs[$i]['issued_at'] = date('d-M', $logs[$i]['issued_at']);
-			$logs[$i]['return_at'] = date('d-M', $logs[$i]['issued_at'] + 1209600);
+			// (return_at precisa ser calculado antes de issued_at virar texto:
+			// no legado, "27-Nov" + 1209600 dava sempre 15-Jan de 1970)
+			$issued_timestamp = (int) $logs[$i]['issued_at'];
+			$logs[$i]['issued_at'] = date('d-M', $issued_timestamp);
+			$logs[$i]['return_at'] = date('d-M', $issued_timestamp + 1209600);
 
 		}
 
