@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
+use App\Models\Categories;
+use App\Models\StudentCategories;
+
 class HomeController extends BaseController {
 
     public $categories_list = array();
@@ -15,9 +19,10 @@ class HomeController extends BaseController {
     }
 
 	public function home(){	
-		return View::make('panel.index')
-            ->with('categories_list', $this->categories_list)
-            ->with('branch_list', $this->branch_list)
-            ->with('student_categories_list', $this->student_categories_list);
+		return view('panel.index', [
+            'categories_list' => $this->categories_list,
+            'branch_list' => $this->branch_list,
+            'student_categories_list' => $this->student_categories_list,
+        ]);
 	}
 }

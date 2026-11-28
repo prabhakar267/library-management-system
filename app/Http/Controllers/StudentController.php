@@ -2,6 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Books;
+use App\Models\Branch;
+use App\Models\Issue;
+use App\Models\Logs;
+use App\Models\Student;
+use App\Models\StudentCategories;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
 class StudentController extends BaseController {
 
 	public function __construct(){
@@ -67,7 +76,7 @@ class StudentController extends BaseController {
 	{
 		$student = Student::find($id);
 		if($student == NULL){
-			throw new Exception('Invalid Student ID');
+			throw new \Exception('Invalid Student ID');
 		}
 
 		$student->year = (int)substr($student->year, 2, 4);
@@ -136,8 +145,8 @@ class StudentController extends BaseController {
 	 * @param  int  $id
 	 * @return Response
 	 */
-	public function update($id){
-        $flag = (bool)Input::get('flag');
+	public function update(Request $request, $id){
+        $flag = (bool)$request->input('flag');
 
         $student = Student::findOrFail($id);
 
@@ -169,29 +178,32 @@ class StudentController extends BaseController {
 
 	public function renderStudents(){
 		$db_control = new HomeController;
-		return View::make('panel.students')
-			->with('branch_list', $db_control->branch_list)
-			->with('student_categories_list', $db_control->student_categories_list);
+		return view('panel.students', [
+			'branch_list' => $db_control->branch_list,
+			'student_categories_list' => $db_control->student_categories_list,
+		]);
 	}
 
 	public function renderApprovalStudents(){
 		$db_control = new HomeController;
-		return View::make('panel.approval')
-			->with('branch_list', $db_control->branch_list)
-			->with('student_categories_list', $db_control->student_categories_list);
+		return view('panel.approval', [
+			'branch_list' => $db_control->branch_list,
+			'student_categories_list' => $db_control->student_categories_list,
+		]);
 	}
 
 	public function getRegistration(){
 		$db_control = new HomeController;
-		return View::make('public.registration')
-			->with('branch_list', $db_control->branch_list)
-			->with('student_categories_list', $db_control->student_categories_list);
+		return view('public.registration', [
+			'branch_list' => $db_control->branch_list,
+			'student_categories_list' => $db_control->student_categories_list,
+		]);
 	}
 
-	public function postRegistration(){
+	public function postRegistration(Request $request){
 
 		$validator = Validator::make(
-			Input::all(),
+			$request->all(),
 			array(
 				'first'			=> 'required|alpha',
 				'last'			=> 'required|alpha',
@@ -204,23 +216,23 @@ class StudentController extends BaseController {
 		);
 
 		if($validator->fails()) {
-			return Redirect::route('student-registration')
+			return redirect()->route('student-registration')
 				->withErrors($validator)
 				->withInput();   // fills the field with the old inputs what were correct
 
 		} else {
 			$student = Student::create(array(
-				'first_name'	=> Input::get('first'),
-				'last_name'		=> Input::get('last'),
-				'category'		=> Input::get('category'),
-				'roll_num'		=> Input::get('rollnumber'),
-				'branch'		=> Input::get('branch'),
-				'year'			=> Input::get('year'),
-				'email_id'		=> Input::get('email'),
+				'first_name'	=> $request->input('first'),
+				'last_name'		=> $request->input('last'),
+				'category'		=> $request->input('category'),
+				'roll_num'		=> $request->input('rollnumber'),
+				'branch'		=> $request->input('branch'),
+				'year'			=> $request->input('year'),
+				'email_id'		=> $request->input('email'),
 			));
 
 			if($student){
-				return Redirect::route('student-registration')
+				return redirect()->route('student-registration')
 					->with('global', 'Your request has been raised, you will be soon approved!');
 			}
 		}

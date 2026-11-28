@@ -2,12 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+
 class AccountController extends BaseController {
 
 	### Sign In
 	/* After submitting the sign-in form */
-	public function postSignIn() {
-		$validator = Validator::make(Input::all(),
+	public function postSignIn(Request $request) {
+		$validator = Validator::make($request->all(),
 			array(
 				'username' 	=> 'required',
 				'password'	=> 'required'
@@ -15,36 +21,36 @@ class AccountController extends BaseController {
 		);
 		if($validator->fails()) {
 			// Redirect to the sign in page
-			return Redirect::route('account-sign-in')
+			return redirect()->route('account-sign-in')
 				->withErrors($validator)
 				->withInput();   // redirect the input
 
 		} else {
 
-			$remember = (Input::has('remember')) ? true : false;
+			$remember = ($request->filled('remember')) ? true : false;
 			$auth = Auth::attempt(array(
-				'username' => Input::get('username'),
-				'password' => Input::get('password')
+				'username' => $request->input('username'),
+				'password' => $request->input('password')
 			), $remember);
 		} 
 
 		if($auth) {
 			
-			return Redirect::intended('/');
+			return redirect()->intended('/');
 
 		} else {
 			
-			return Redirect::route('account-sign-in')
+			return redirect()->route('account-sign-in')
 				->with('global', 'Wrong Email or Wrong Password.');
 		}
 
-		return Redirect::route('account-sign-in')
+		return redirect()->route('account-sign-in')
 			->with('global', 'There is a problem. Have you activated your account?');
 	}
 
 	/* Submitting the Create User form (POST) */
-	public function postCreate() {
-		$validator = Validator::make(Input::all(),
+	public function postCreate(Request $request) {
+		$validator = Validator::make($request->all(),
 			array(
 				'username'		=> 'required|max:20|min:3|unique:users',
 				'password'		=> 'required',
@@ -53,14 +59,14 @@ class AccountController extends BaseController {
 		);
 
 		if($validator->fails()) {
-			return Redirect::route('account-create')
+			return redirect()->route('account-create')
 				->withErrors($validator)
 				->withInput();   // fills the field with the old inputs what were correct
 
 		} else {
 			// create an account
-			$username	= Input::get('username');
-			$password 	= Input::get('password');
+			$username	= $request->input('username');
+			$password 	= $request->input('password');
 
 			$userdata = User::create(array(
 				'username' 	=> $username,
@@ -70,25 +76,25 @@ class AccountController extends BaseController {
 			if($userdata) {			
 
 
-				return Redirect::route('account-sign-in')
+				return redirect()->route('account-sign-in')
 					->with('global', 'Your account has been created. We have sent you an email to activate your account');				
 			}
 		}
 	}
 
 	public function getSignIn() {
-		return View::make('account.signin');
+		return view('account.signin');
 	}
 
 	/* Viewing the form (GET) */
 	public function getCreate() {
-		return View::make('account.create');
+		return view('account.create');
 	}
 
 	### Sign Out
 	public function getSignOut() {
 		Auth::logout();
-		return Redirect::route('home');
+		return redirect()->route('home');
 	}
 
 

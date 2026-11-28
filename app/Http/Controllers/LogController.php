@@ -2,6 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Books;
+use App\Models\Issue;
+use App\Models\Logs;
+use App\Models\Student;
+use App\Models\StudentCategories;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
 class LogController extends BaseController {
 
 	public function index()
@@ -42,21 +51,21 @@ class LogController extends BaseController {
 		//
 	}
 
-	public function store()
+	public function store(Request $request)
 	{
-		$data = Input::all()['data'];
+		$data = $request->input('data');
 		$bookID = $data['bookID'];
 		$studentID = $data['studentID'];
 		
 		$student = Student::find($studentID);
 		
 		if($student == NULL){
-			throw new Exception('Invalid Student ID');
+			throw new \Exception('Invalid Student ID');
 		} else {
 			$approved = $student->approved;
 			
 			if($approved == 0){
-				throw new Exception('Student still not approved by Admin Librarian');
+				throw new \Exception('Student still not approved by Admin Librarian');
 			} else {
 				$books_issued = $student->books_issued;
 				$category = $student->category;
@@ -64,15 +73,15 @@ class LogController extends BaseController {
 				$max_allowed = StudentCategories::where('cat_id', '=', $category)->firstOrFail()->max_allowed;
 				
 				if($books_issued >= $max_allowed){
-					throw new Exception('Student cannot issue any more books');
+					throw new \Exception('Student cannot issue any more books');
 				} else {
 					$book = Issue::find($bookID);
 					if($book == NULL){
-						throw new Exception('Invalid Book Issue ID');
+						throw new \Exception('Invalid Book Issue ID');
 					} else {
 						$book_availability = $book->available_status;
 						if($book_availability != 1){
-							throw new Exception('Book not available for issue');
+							throw new \Exception('Book not available for issue');
 						} else {
 
 							// book is to be issued
@@ -123,7 +132,7 @@ class LogController extends BaseController {
 		$log = Logs::where($conditions);
 
 		if(!$log->count()){
-			throw new Exception('Invalid Book ID entered or book already returned');
+			throw new \Exception('Invalid Book ID entered or book already returned');
 		} else {
 		
 			$log = Logs::where($conditions)
@@ -169,11 +178,11 @@ class LogController extends BaseController {
 	}
 
     public function renderLogs() {
-        return View::make('panel.logs');
+        return view('panel.logs');
     }
 
     public function renderIssueReturn() {
-        return View::make('panel.issue-return');
+        return view('panel.issue-return');
     }
 
 }

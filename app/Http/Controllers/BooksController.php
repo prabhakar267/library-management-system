@@ -2,6 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Books;
+use App\Models\Branch;
+use App\Models\Categories;
+use App\Models\Issue;
+use App\Models\Logs;
+use App\Models\Student;
+use App\Models\StudentCategories;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
 class BooksController extends BaseController {
 
 
@@ -63,9 +74,9 @@ class BooksController extends BaseController {
 	 *
 	 * @return Response
 	 */
-	public function store()
+	public function store(Request $request)
 	{
-		$books = (array)json_decode(Input::all()['add_book_data']);
+		$books = (array)json_decode($request->input('add_book_data'));
 
 		DB::transaction( function() use($books) {
 			$db_flag = false;
@@ -98,7 +109,7 @@ class BooksController extends BaseController {
 			}
 
 			if($db_flag)
-				throw new Exception('Invalid update data provided');
+				throw new \Exception('Invalid update data provided');
 
 		});
 
@@ -148,7 +159,7 @@ class BooksController extends BaseController {
 	{
 		$issue = Issue::find($id);
 		if($issue == NULL){
-			throw new Exception('Invalid Book ID');
+			throw new \Exception('Invalid Book ID');
 		}
 
 		$book = Books::find($issue->book_id);
@@ -228,22 +239,19 @@ class BooksController extends BaseController {
     public function renderAddBooks() {
         $db_control = new HomeController();
 
-        return View::make('panel.addbook')
-            ->with('categories_list', $db_control->categories_list);
+        return view('panel.addbook', ['categories_list' => $db_control->categories_list]);
     }
 
     public function renderAllBooks() {
         $db_control = new HomeController();
 
-		return View::make('panel.allbook')
-            ->with('categories_list', $db_control->categories_list);
+		return view('panel.allbook', ['categories_list' => $db_control->categories_list]);
     }
 
     public function searchBook(){
     	$db_control = new HomeController();
 
-		return View::make('public.book-search')
-			->with('categories_list', $db_control->categories_list);
+		return view('public.book-search', ['categories_list' => $db_control->categories_list]);
     }
 
 }
