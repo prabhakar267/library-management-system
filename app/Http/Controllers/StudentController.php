@@ -1,6 +1,8 @@
 <?php
 
-class StudentController extends \BaseController {
+namespace App\Http\Controllers;
+
+class StudentController extends BaseController {
 
 	public function __construct(){
 

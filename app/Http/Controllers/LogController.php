@@ -1,6 +1,8 @@
 <?php
 
-class LogController extends \BaseController {
+namespace App\Http\Controllers;
+
+class LogController extends BaseController {
 
 	public function index()
 	{

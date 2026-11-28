@@ -1,126 +1,86 @@
 <?php
 
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\BooksController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LogController;
+use App\Http\Controllers\StudentController;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | Application Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register all of the routes for an application.
-| It's a breeze. Simply tell Laravel the URIs it should respond to
-| and give it the Closure to execute when that URI is requested.
+| O CSRF não é mais um grupo explícito: o middleware do grupo `web` já
+| valida o token em todo POST/PUT/PATCH/DELETE (no 4.2 só os três POSTs
+| abaixo eram protegidos, pelo filtro `csrf`).
+|
+| Os redirecionamentos dos middlewares `auth` e `guest` (antes, filtros
+| em app/filters.php) estão configurados em bootstrap/app.php.
 |
 */
 
+// Unauthenticated group
+Route::middleware('guest')->group(function () {
 
-// Unauthenticated group 
-Route::group(array('before' => 'guest'), function() {
- 
-	// CSRF protection 
-	Route::group(array('before' => 'csrf'), function() {
+	// Create an account (POST)
+	Route::post('/create', [AccountController::class, 'postCreate'])->name('account-create-post');
 
-		// Create an account (POST) 
-		Route::post('/create', array(
-			'as' => 'account-create-post',
-			'uses' => 'AccountController@postCreate'
-		));
+	// Sign in (POST)
+	Route::post('/sign-in', [AccountController::class, 'postSignIn'])->name('account-sign-in-post');
 
-		// Sign in (POST) 
-		Route::post('/sign-in', array(
-			'as' => 'account-sign-in-post',
-			'uses' => 'AccountController@postSignIn'
-		));
+	// Student registration (POST)
+	Route::post('/student-registration', [StudentController::class, 'postRegistration'])->name('student-registration-post');
 
-		// Sign in (POST) 
-		Route::post('/student-registration', array(
-			'as' => 'student-registration-post',
-			'uses' => 'StudentController@postRegistration'
-		));		
+	// Sign in (GET)
+	Route::get('/sign-in', [AccountController::class, 'getSignIn'])->name('account-sign-in');
 
-	});
+	// Create an account (GET)
+	Route::get('/create', [AccountController::class, 'getCreate'])->name('account-create');
 
-	// Sign in (GET) 
-	Route::get('/sign-in', array(
-		'as' 	=> 'account-sign-in',
-		'uses'	=> 'AccountController@getSignIn'
-	));
+	// Student Registeration form
+	Route::get('/student-registration', [StudentController::class, 'getRegistration'])->name('student-registration');
 
-	// Create an account (GET) 
-	Route::get('/create', array(
-		'as' 	=> 'account-create',
-		'uses' 	=> 'AccountController@getCreate'
-	));
+	// Render search books panel
+	Route::get('/book', [BooksController::class, 'searchBook'])->name('search-book');
 
-	// Student Registeration form 
-	Route::get('/student-registration', array(
-		'as' 	=> 'student-registration',
-		'uses' 	=> 'StudentController@getRegistration'
-	));
-    
-    // Render search books panel
-    Route::get('/book', array(
-        'as' => 'search-book',
-        'uses' => 'BooksController@searchBook'
-    ));    
-	
 });
 
 // Main books Controlller left public so that it could be used without logging in too
-Route::resource('/books', 'BooksController');
+Route::resource('books', BooksController::class);
 
-// Authenticated group 
-Route::group(array('before' => 'auth'), function() {
+// Authenticated group
+Route::middleware('auth')->group(function () {
 
 	// Home Page of Control Panel
-	Route::get('/',array(
-		'as' 	=> 'home',
-		'uses'	=> 'HomeController@home'
-	));	
+	Route::get('/', [HomeController::class, 'home'])->name('home');
 
 	// Render Add Books panel
-    Route::get('/add-books', array(
-        'as' => 'add-books',
-        'uses' => 'BooksController@renderAddBooks'
-    ));
+	Route::get('/add-books', [BooksController::class, 'renderAddBooks'])->name('add-books');
 
 	// Render All Books panel
-    Route::get('/all-books', array(
-        'as' => 'all-books',
-        'uses' => 'BooksController@renderAllBooks'
-    ));
+	Route::get('/all-books', [BooksController::class, 'renderAllBooks'])->name('all-books');
 
 	// Students
-    Route::get('/registered-students', array(
-        'as' => 'registered-students',
-        'uses' => 'StudentController@renderStudents'
-    ));
+	Route::get('/registered-students', [StudentController::class, 'renderStudents'])->name('registered-students');
 
-    // Render students approval panel
-    Route::get('/students-for-approval', array(
-        'as' => 'students-for-approval',
-        'uses' => 'StudentController@renderApprovalStudents'
-    ));
+	// Render students approval panel
+	Route::get('/students-for-approval', [StudentController::class, 'renderApprovalStudents'])->name('students-for-approval');
 
-    // Main students Controlller resource
-    Route::resource('/student', 'StudentController');
+	// Main students Controlller resource
+	Route::resource('student', StudentController::class);
 
-    // Issue Logs
-    Route::get('/issue-return', array(
-        'as' => 'issue-return',
-        'uses' => 'LogController@renderIssueReturn'
-    ));
+	// Issue Logs
+	Route::get('/issue-return', [LogController::class, 'renderIssueReturn'])->name('issue-return');
 
-    // Render logs panel
-    Route::get('/currently-issued', array(
-        'as' => 'currently-issued',
-        'uses' => 'LogController@renderLogs'
-    ));
+	// Render logs panel
+	Route::get('/currently-issued', [LogController::class, 'renderLogs'])->name('currently-issued');
 
-    // Main Logs Controlller resource
-    Route::resource('/issue-log', 'LogController');
+	// Main Logs Controlller resource
+	Route::resource('issue-log', LogController::class);
 
-	// Sign out (GET) 
-    Route::get('/sign-out', array(
-    	'as' => 'account-sign-out',
-		'uses' => 'AccountController@getSignOut'
-    ));
+	// Sign out (GET)
+	Route::get('/sign-out', [AccountController::class, 'getSignOut'])->name('account-sign-out');
+
 });

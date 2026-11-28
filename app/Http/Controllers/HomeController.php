@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Http\Controllers;
+
 class HomeController extends BaseController {
 
     public $categories_list = array();

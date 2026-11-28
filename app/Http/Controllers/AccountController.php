@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Http\Controllers;
+
 class AccountController extends BaseController {
 
 	### Sign In

@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Http\Controllers;
+
 class BaseController extends Controller {
 
         protected  $filter_params = array();

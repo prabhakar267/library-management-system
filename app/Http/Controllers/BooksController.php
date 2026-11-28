@@ -1,6 +1,8 @@
 <?php
 
-class BooksController extends \BaseController {
+namespace App\Http\Controllers;
+
+class BooksController extends BaseController {
 
 
 	public function __construct(){
