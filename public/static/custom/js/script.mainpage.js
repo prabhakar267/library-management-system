@@ -52,7 +52,7 @@ function loadIssue(issueID, module_box){
             module_box.append(default_tpl(data));
         },
         error: function(xhr, status, error){
-            var err = eval("(" + xhr.responseText + ")");
+            var err = JSON.parse(xhr.responseText);
             module_box.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
         },
         beforeSend : function(){
@@ -78,7 +78,7 @@ function loadStudent(studentID, module_box){
             module_box.append(default_tpl(data));
         },
         error: function(xhr, status, error){
-            var err = eval("(" + xhr.responseText + ")");
+            var err = JSON.parse(xhr.responseText);
             module_box.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
         },
         beforeSend : function(){
