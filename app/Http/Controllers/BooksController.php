@@ -232,22 +232,16 @@ class BooksController extends BaseController
 
     public function renderAddBooks()
     {
-        $db_control = new HomeController;
-
-        return view('panel.addbook', ['categories_list' => $db_control->categories_list]);
+        return view('panel.addbook');
     }
 
     public function renderAllBooks()
     {
-        $db_control = new HomeController;
-
-        return view('panel.allbook', ['categories_list' => $db_control->categories_list]);
+        return view('panel.allbook');
     }
 
     public function searchBook()
     {
-        $db_control = new HomeController;
-
-        return view('public.book-search', ['categories_list' => $db_control->categories_list]);
+        return view('public.book-search');
     }
 }

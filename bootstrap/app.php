@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\DomainHttpException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,7 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo('/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        $rendersJson = fn (Request $request) => $request->is('api/*') || $request->expectsJson();
+
+        $exceptions->shouldRenderJsonWhen($rendersJson);
+
+        // Fora do AJAX devolve null e o Laravel trata como HttpException comum.
+        $exceptions->render(function (DomainHttpException $e, Request $request) use ($rendersJson) {
+            if ($rendersJson($request)) {
+                return response()->json(['message' => $e->getMessage()], $e->getStatusCode());
+            }
+        });
     })->create();

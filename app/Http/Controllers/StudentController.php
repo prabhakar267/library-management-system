@@ -172,32 +172,17 @@ class StudentController extends BaseController
 
     public function renderStudents()
     {
-        $db_control = new HomeController;
-
-        return view('panel.students', [
-            'branch_list' => $db_control->branch_list,
-            'student_categories_list' => $db_control->student_categories_list,
-        ]);
+        return view('panel.students');
     }
 
     public function renderApprovalStudents()
     {
-        $db_control = new HomeController;
-
-        return view('panel.approval', [
-            'branch_list' => $db_control->branch_list,
-            'student_categories_list' => $db_control->student_categories_list,
-        ]);
+        return view('panel.approval');
     }
 
     public function getRegistration()
     {
-        $db_control = new HomeController;
-
-        return view('public.registration', [
-            'branch_list' => $db_control->branch_list,
-            'student_categories_list' => $db_control->student_categories_list,
-        ]);
+        return view('public.registration');
     }
 
     public function postRegistration(Request $request)
