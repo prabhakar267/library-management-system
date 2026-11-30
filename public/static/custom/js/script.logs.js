@@ -49,7 +49,7 @@ function issueBook(bookID, studentID, selectedForm){
 
             console.log(xhr);
 
-            var err = jQuery.parseJSON(xhr.responseText);
+            var err = JSON.parse(xhr.responseText);
             selectedForm.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
         },
         beforeSend: function() {
@@ -71,7 +71,7 @@ function returnBook(bookID, selectedForm){
             selectedForm.prepend(templates.alert_box( {type: 'success', message: data} ));
         },
         error: function(xhr, status, error){
-            var err = jQuery.parseJSON(xhr.responseText);
+            var err = JSON.parse(xhr.responseText);
             selectedForm.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
         },
         beforeSend: function() {

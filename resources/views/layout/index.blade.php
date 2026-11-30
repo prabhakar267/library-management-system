@@ -47,10 +47,9 @@
     @include('layout.template_footer')
     
 
-<script src="{{ asset('static/scripts/jquery-1.9.1.min.js') }}" type="text/javascript"></script>
-<script src="{{ asset('static/scripts/jquery-ui-1.10.1.custom.min.js') }}" type="text/javascript"></script>
+<script src="{{ asset('static/scripts/jquery-3.8.0.min.js') }}" type="text/javascript"></script>
 <script src="{{ asset('static/bootstrap/js/bootstrap.min.js') }}" type="text/javascript"></script>
-<script src="{{ asset('static/scripts/underscore-min.js') }}" type="text/javascript"></script>
+<script src="{{ asset('static/scripts/underscore-1.13.8.min.js') }}" type="text/javascript"></script>
 
 <script src="{{ asset('static/custom/js/script.common.js') }}" type="text/javascript"></script>
 

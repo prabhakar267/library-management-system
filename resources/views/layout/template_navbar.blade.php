@@ -6,7 +6,7 @@
                 <a class="brand" href="{{ URL::route('home') }}">ALMS</a>
             <div class="nav-collapse collapse navbar-inverse-collapse">
                 <ul class="nav pull-right">
-                    <li class="nav-user dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                    <li class="nav-user dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown" data-target=".nav-user">
                         <img src="{{ asset('static/images/user.png') }}" class="nav-avatar" />
                         <b class="caret"></b></a>
                         <ul class="dropdown-menu">

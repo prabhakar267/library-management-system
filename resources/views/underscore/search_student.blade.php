@@ -20,21 +20,21 @@
     }
 %>
     <dt>Student ID</dt>
-    <dd><%= obj.student_id %></dd>
+    <dd><%- obj.student_id %></dd>
     <dt>Name of Student</dt>
-    <dd><%= obj.first_name %> <%= obj.last_name %></dd>
+    <dd><%- obj.first_name %> <%- obj.last_name %></dd>
     <dt>Student Category</dt>
-    <dd><%= obj.category %></dd>
+    <dd><%- obj.category %></dd>
     <dt>Email ID</dt>
-    <dd><%= obj.email_id %></dd>
+    <dd><%- obj.email_id %></dd>
     <dt>Roll Number</dt>
-    <dd><%= obj.roll_num %>/<%= obj.branch %>/<%= obj.year %></dd>
+    <dd><%- obj.roll_num %>/<%- obj.branch %>/<%- obj.year %></dd>
 
     <%
         if(!flag){
     %>
         <dt>Number of Books Issued</dt>
-        <dd><%= obj.books_issued %></dd>
+        <dd><%- obj.books_issued %></dd>
     <%
         }
     %>
@@ -52,11 +52,11 @@
 %>
 <dl class="dl-horizontal">
     <dt>Issue ID</dt>
-    <dd><%= obj.issued_books[book].book_issue_id %></dd>
+    <dd><%- obj.issued_books[book].book_issue_id %></dd>
     <dt>Name of Book</dt>
-    <dd><%= obj.issued_books[book].name %></dd>
+    <dd><%- obj.issued_books[book].name %></dd>
     <dt>Issued On</dt>
-    <dd><%= obj.issued_books[book].issued_at %></dd>
+    <dd><%- obj.issued_books[book].issued_at %></dd>
 </dl>
 <%
             }

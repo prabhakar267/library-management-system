@@ -25,13 +25,13 @@ student_year = student_year.trim().substring(2,4);
  */
 %>
 
-<tr data-student-id="<%= obj.student_id %>">
-	<td><%= obj.student_id %></td>
-	<td><%= obj.first_name %></td>
-	<td><%= obj.last_name %></td>
-	<td><%= obj.roll_num %>/<%= student_branch %>/<%= student_year %></td>
-	<td><%= student_branch %></td>
-	<td><%= student_category %></td>
-	<td><%= obj.email_id %></td>
-	<td><%= obj.books_issued %></td>
+<tr data-student-id="<%- obj.student_id %>">
+	<td><%- obj.student_id %></td>
+	<td><%- obj.first_name %></td>
+	<td><%- obj.last_name %></td>
+	<td><%- obj.roll_num %>/<%- student_branch %>/<%- student_year %></td>
+	<td><%- student_branch %></td>
+	<td><%- student_category %></td>
+	<td><%- obj.email_id %></td>
+	<td><%- obj.books_issued %></td>
 </tr>
