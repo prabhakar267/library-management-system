@@ -6,47 +6,43 @@ use App\Models\Books;
 use App\Models\Issue;
 use App\Models\Logs;
 use App\Models\Student;
-use App\Models\StudentCategories;
+use App\Exceptions\DomainNotFoundException;
+use App\Services\IssueBookService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class LogController extends BaseController
 {
     public function index()
     {
-
-        $logs = Logs::select('id', 'book_issue_id', 'student_id', 'issued_at')
+        // Eager loading: 3 queries no total (logs, exemplares, estudantes),
+        // em vez de uma por linha (N+1 do legado). Os livros entram numa
+        // quarta query indexada por book_id.
+        $logs = Logs::with(['issue', 'student'])
             ->where('return_time', '=', 0)
-            ->orderBy('issued_at', 'DESC');
+            ->orderBy('issued_at', 'DESC')
+            ->get();
 
-        $logs = $logs->get();
+        $books = Books::whereIn('book_id', $logs->pluck('issue.book_id')->filter()->unique())
+            ->get()
+            ->keyBy('book_id');
 
-        for ($i = 0; $i < count($logs); $i++) {
+        // Datas formatadas num só lugar (o cálculo do return_at precisa
+        // vir antes de issued_at virar texto: no legado, "27-Nov" + 1209600
+        // dava sempre 15-Jan de 1970).
+        return $logs->map(function (Logs $log) use ($books) {
+            $issued_timestamp = (int) $log->issued_at;
 
-            $issue_id = $logs[$i]['book_issue_id'];
-            $student_id = $logs[$i]['student_id'];
-
-            // to get the name of the book from book issue id
-            $issue = Issue::find($issue_id);
-            $book_id = $issue->book_id;
-            $book = Books::find($book_id);
-            $logs[$i]['book_name'] = $book->title;
-
-            // to get the name of the student from student id
-            $student = Student::find($student_id);
-            $logs[$i]['student_name'] = $student->first_name.' '.$student->last_name;
-
-            // change issue date and return date in human readable format
-            // (return_at precisa ser calculado antes de issued_at virar texto:
-            // no legado, "27-Nov" + 1209600 dava sempre 15-Jan de 1970)
-            $issued_timestamp = (int) $logs[$i]['issued_at'];
-            $logs[$i]['issued_at'] = date('d-M', $issued_timestamp);
-            $logs[$i]['return_at'] = date('d-M', $issued_timestamp + 1209600);
-
-        }
-
-        return $logs;
+            return [
+                'id' => $log->id,
+                'book_issue_id' => $log->book_issue_id,
+                'student_id' => $log->student_id,
+                'book_name' => $log->issue ? ($books[$log->issue->book_id]->title ?? null) : null,
+                'student_name' => $log->student->first_name.' '.$log->student->last_name,
+                'issued_at' => date('d-M', $issued_timestamp),
+                'return_at' => date('d-M', $issued_timestamp + 1209600),
+            ];
+        });
     }
 
     public function create()
@@ -60,62 +56,9 @@ class LogController extends BaseController
         $bookID = $data['bookID'];
         $studentID = $data['studentID'];
 
-        $student = Student::find($studentID);
+        (new IssueBookService())->issue($bookID, $studentID);
 
-        if ($student == null) {
-            throw new \Exception('Invalid Student ID');
-        } else {
-            $approved = $student->approved;
-
-            if ($approved == 0) {
-                throw new \Exception('Student still not approved by Admin Librarian');
-            } else {
-                $books_issued = $student->books_issued;
-                $category = $student->category;
-
-                $max_allowed = StudentCategories::where('cat_id', '=', $category)->firstOrFail()->max_allowed;
-
-                if ($books_issued >= $max_allowed) {
-                    throw new \Exception('Student cannot issue any more books');
-                } else {
-                    $book = Issue::find($bookID);
-                    if ($book == null) {
-                        throw new \Exception('Invalid Book Issue ID');
-                    } else {
-                        $book_availability = $book->available_status;
-                        if ($book_availability != 1) {
-                            throw new \Exception('Book not available for issue');
-                        } else {
-
-                            // book is to be issued
-                            DB::transaction(function () use ($bookID, $studentID) {
-                                $log = new Logs;
-
-                                $log->book_issue_id = $bookID;
-                                $log->student_id = $studentID;
-                                $log->issue_by = Auth::id();
-                                $log->issued_at = time();
-                                $log->return_time = 0;
-
-                                $log->save();
-
-                                // changing the availability status
-                                $book = Issue::find($bookID);
-                                $book->available_status = 0;
-                                $book->save();
-
-                                // increasing number of books issed by student
-                                $student = Student::find($studentID);
-                                $student->books_issued = $student->books_issued + 1;
-                                $student->save();
-                            });
-
-                            return 'Successfully Issued';
-                        }
-                    }
-                }
-            }
-        }
+        return 'Successfully Issued';
     }
 
     public function show($id)
@@ -125,47 +68,47 @@ class LogController extends BaseController
 
     public function edit($id)
     {
-        $issueID = $id;
+        // A devolução foi movida para POST /issue-log/{id}/return
+        // (ver returnCopy). Este endpoint GET não faz mais devoluções.
+        throw new DomainNotFoundException('Use POST /issue-log/{id}/return para devoluções');
+    }
 
+    public function returnCopy($id)
+    {
         $conditions = [
-            'book_issue_id' => $issueID,
+            'book_issue_id' => $id,
             'return_time' => 0,
         ];
 
-        $log = Logs::where($conditions);
+        $log = Logs::where($conditions)
+            ->firstOrFail();
 
-        if (! $log->count()) {
-            throw new \Exception('Invalid Book ID entered or book already returned');
-        } else {
-
-            $log = Logs::where($conditions)
-                ->firstOrFail();
-
-            $log_id = $log['id'];
-            $student_id = $log['student_id'];
-            $issue_id = $log['book_issue_id'];
-
-            DB::transaction(function () use ($log_id, $student_id, $issue_id) {
-                // change log status by changing return time
-                $log_change = Logs::find($log_id);
-                $log_change->return_time = time();
-                $log_change->save();
-
-                // decrease student book issue counter
-                $student = Student::find($student_id);
-                $student->books_issued = $student->books_issued - 1;
-                $student->save();
-
-                // change issue availability status
-                $issue = Issue::find($issue_id);
-                $issue->available_status = 1;
-                $issue->save();
-
-            });
-
-            return 'Successfully returned';
-
+        if (! $log) {
+            throw new DomainNotFoundException('Invalid Book ID entered or book already returned');
         }
+
+        $log_id = $log->id;
+        $student_id = $log->student_id;
+        $issue_id = $log->book_issue_id;
+
+        DB::transaction(function () use ($log_id, $student_id, $issue_id) {
+            // change log status by changing return time
+            $log_change = Logs::find($log_id);
+            $log_change->return_time = time();
+            $log_change->save();
+
+            // decrease student book issue counter
+            $student = Student::find($student_id);
+            $student->books_issued = $student->books_issued - 1;
+            $student->save();
+
+            // change issue availability status
+            $issue = Issue::find($issue_id);
+            $issue->available_status = 1;
+            $issue->save();
+        });
+
+        return 'Successfully returned';
     }
 
     public function update($id)

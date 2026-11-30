@@ -18,4 +18,14 @@ class Logs extends Model
     protected $primaryKey = 'id';
 
     protected $hidden = [];
+
+    public function issue()
+    {
+        return $this->belongsTo(Issue::class, 'book_issue_id', 'issue_id');
+    }
+
+    public function student()
+    {
+        return $this->belongsTo(Student::class, 'student_id', 'student_id');
+    }
 }

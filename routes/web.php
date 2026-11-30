@@ -80,6 +80,9 @@ Route::middleware('auth')->group(function () {
     // Main Logs Controlller resource
     Route::resource('issue-log', LogController::class);
 
+    // Devolução de exemplar via POST (substitui o GET /issue-log/{id}/edit)
+    Route::post('/issue-log/{id}/return', [LogController::class, 'returnCopy'])->name('issue-log-return');
+
     // Sign out (GET)
     Route::get('/sign-out', [AccountController::class, 'getSignOut'])->name('account-sign-out');
 
