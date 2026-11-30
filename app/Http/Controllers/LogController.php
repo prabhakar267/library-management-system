@@ -81,7 +81,7 @@ class LogController extends BaseController
         ];
 
         $log = Logs::where($conditions)
-            ->firstOrFail();
+            ->first();
 
         if (! $log) {
             throw new DomainNotFoundException('Invalid Book ID entered or book already returned');

@@ -54,7 +54,7 @@ class LoanTest extends TestCase
         $copy = Issue::factory()->create();
 
         $this->issue($copy->issue_id, 999)
-            ->assertServerError()
+            ->assertNotFound()
             ->assertJsonPath('message', 'Invalid Student ID');
     }
 
@@ -64,7 +64,7 @@ class LoanTest extends TestCase
 
         foreach ([Student::factory()->pending()->create(), Student::factory()->rejected()->create()] as $student) {
             $this->issue($copy->issue_id, $student->student_id)
-                ->assertServerError()
+                ->assertUnprocessable()
                 ->assertJsonPath('message', 'Student still not approved by Admin Librarian');
         }
 
@@ -78,7 +78,7 @@ class LoanTest extends TestCase
         $copy = Issue::factory()->create();
 
         $this->issue($copy->issue_id, $student->student_id)
-            ->assertServerError()
+            ->assertUnprocessable()
             ->assertJsonPath('message', 'Student cannot issue any more books');
     }
 
@@ -87,7 +87,7 @@ class LoanTest extends TestCase
         $student = Student::factory()->create();
 
         $this->issue(999, $student->student_id)
-            ->assertServerError()
+            ->assertNotFound()
             ->assertJsonPath('message', 'Invalid Book Issue ID');
     }
 
@@ -97,18 +97,18 @@ class LoanTest extends TestCase
         $copy = Issue::factory()->unavailable()->create();
 
         $this->issue($copy->issue_id, $student->student_id)
-            ->assertServerError()
+            ->assertUnprocessable()
             ->assertJsonPath('message', 'Book not available for issue');
     }
 
     public function test_returns_lent_copy(): void
     {
-        // A devolução é feita por GET (/issue-log/{id}/edit), com o id do
+        // A devolução é feita por POST (/issue-log/{id}/return), com o id do
         // exemplar, não do empréstimo.
         $student = Student::factory()->create(['books_issued' => 1]);
         $log = Logs::factory()->create(['student_id' => $student->student_id]);
 
-        $this->ajax()->get("/issue-log/{$log->book_issue_id}/edit")
+        $this->ajax()->post("/issue-log/{$log->book_issue_id}/return")
             ->assertOk()
             ->assertSeeText('Successfully returned');
 
@@ -121,9 +121,20 @@ class LoanTest extends TestCase
     {
         $copy = Issue::factory()->create();
 
-        $this->ajax()->get("/issue-log/{$copy->issue_id}/edit")
-            ->assertServerError()
+        $this->ajax()->post("/issue-log/{$copy->issue_id}/return")
+            ->assertNotFound()
             ->assertJsonPath('message', 'Invalid Book ID entered or book already returned');
+    }
+
+    public function test_get_edit_no_longer_returns_copy(): void
+    {
+        $student = Student::factory()->create(['books_issued' => 1]);
+        $log = Logs::factory()->create(['student_id' => $student->student_id]);
+
+        $this->ajax()->get("/issue-log/{$log->book_issue_id}/edit")
+            ->assertNotFound();
+
+        $this->assertSame('0', $log->fresh()->return_time);
     }
 
     public function test_index_lists_open_loans_with_return_date_14_days_later(): void

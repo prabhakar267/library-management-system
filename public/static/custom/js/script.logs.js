@@ -1,84 +1,50 @@
 function loadResults(){
-    var url = config.path.ajax 
-            + "/issue-log";
-
     var table = $('#issue-logs-table');
-    
     var default_tpl = _.template($('#all_logs_display').html());
 
-    $.ajax({
-        url : url,
+    ajaxHelper.request({
+        url : config.path.ajax + "/issue-log",
+        loading : table,
         success : function(data){
             if($.isEmptyObject(data)){
                 table.html('<tr><td colspan="99">No Logs</td></tr>');
             } else {
                 table.html('');
-                // console.log(JSON.stringify(data));
-                
+
                 for(var log in data){
                     table.append(default_tpl(data[log]));
                 }
             }
-        },
-        beforeSend : function(){
-            table.css({'opacity' : 0.4});
-        },
-        complete : function() {
-            table.css({'opacity' : 1.0});
         }
     });
 }
 
 function issueBook(bookID, studentID, selectedForm){
-    var url = config.path.ajax + '/issue-log',
-        data = {};
-
-    data.bookID = bookID;
-    data.studentID = studentID;
-    
-    $.ajax({
+    ajaxHelper.request({
         type : 'POST',
-        data : { 
-            data : data
+        url : config.path.ajax + '/issue-log',
+        data : {
+            data : {
+                bookID : bookID,
+                studentID : studentID
+            }
         },
-        url : url,
+        loading : selectedForm,
+        alertTarget : selectedForm,
         success: function(data) {
-            selectedForm.prepend(templates.alert_box( {type: 'success', message: data} ));
-        },
-        error: function(xhr, status, error){
-
-            console.log(xhr);
-
-            var err = jQuery.parseJSON(xhr.responseText);
-            selectedForm.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
-        },
-        beforeSend: function() {
-            selectedForm.css({'opacity' : '0.4'});
-        },
-        complete: function() {
-            selectedForm.css({'opacity' : '1.0'});
+            ajaxHelper.showAlert(selectedForm, 'success', data);
         }
     });
 }
 
 function returnBook(bookID, selectedForm){
-    var url = config.path.ajax + '/issue-log/' + bookID + '/edit';
-    $.ajax({
-        type : 'GET',
-        
-        url : url,
+    ajaxHelper.request({
+        type : 'POST',
+        url : config.path.ajax + '/issue-log/' + bookID + '/return',
+        loading : selectedForm,
+        alertTarget : selectedForm,
         success: function(data) {
-            selectedForm.prepend(templates.alert_box( {type: 'success', message: data} ));
-        },
-        error: function(xhr, status, error){
-            var err = jQuery.parseJSON(xhr.responseText);
-            selectedForm.prepend(templates.alert_box( {type: 'danger', message: err.message} ));
-        },
-        beforeSend: function() {
-            selectedForm.css({'opacity' : '0.4'});
-        },
-        complete: function() {
-            selectedForm.css({'opacity' : '1.0'});
+            ajaxHelper.showAlert(selectedForm, 'success', data);
         }
     });
 }
@@ -90,7 +56,7 @@ $(document).ready(function(){
             bookID = selectedForm.find("input[data-form-field~=book-issue-id]").val();
         
         if(studentID == "" || bookID == ""){
-            selectedForm.prepend(templates.alert_box( {type: 'danger', message: "Invalid Data"} ));
+            ajaxHelper.showAlert(selectedForm, 'danger', "Invalid Data");
         } else {
             issueBook(bookID, studentID, selectedForm);
         }
@@ -101,7 +67,7 @@ $(document).ready(function(){
             bookID = selectedForm.find("input[data-form-field~=book-issue-id]").val();
         
         if(bookID == ""){
-            selectedForm.prepend(templates.alert_box( {type: 'danger', message: "Invalid Data"} ));
+            ajaxHelper.showAlert(selectedForm, 'danger', "Invalid Data");
         } else {
             returnBook(bookID, selectedForm);
         }
